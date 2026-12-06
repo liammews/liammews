@@ -1,4 +1,12 @@
 @font-face {
+  font-family: "Suisse Intl";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/SuisseIntl-Regular.woff2") format("woff2");
+}
+
+@font-face {
   font-family: "Lilex";
   font-style: normal;
   font-weight: 100 700;
@@ -15,41 +23,67 @@
 }
 
 :root{
-    --site-width: 38rem;
+    --site-width: 80rem;
+    --font-family-sans: "Suisse Intl", sans-serif;
     --font-family-mono: "Lilex", monospace;
     --background: hsla(0, 0%, 100%);
     --foreground: hsla(0, 0%, 97%);
-    --content: hsla(0, 0%,10%);
-    --content-muted: hsla(0, 0%, 40%);
-    --content-link: oklch(70.5% 0.22 37);
+    --content: hsla(0, 0%, 30%);
+    --content-strong: hsla(0, 0%, 0%);
+    --content-muted: hsla(0, 0%, 50%);
+    --accent-lighter: oklch(0.97 0.015 239);
+    --accent-light: oklch(0.7779 0.1357 239);
+    --accent-mid: oklch(0.4397 0.1973 259.76);
+    --accent-dark: oklch(0.25 0.1 259.76);
+    --accent-darker: oklch(0.2 0.04 259.76);
+    --content-link: var(--accent-mid);
+    --selection-background: var(--accent-lighter);
+    --selection-content: var(--accent-mid);
+    --border-default: hsla(0, 0%, 90%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --site-width: 40rem;
+    --site-width: 80rem;
     --font-family-mono: "Lilex", monospace;
     --background: hsla(0, 0%, 5%);
     --foreground: hsla(0, 0%, 8%);
-    --content: hsla(0, 0%,100%);
+    --content: hsla(0, 0%,80%);
+    --content-strong: hsla(0, 0%, 100%);
     --content-muted: hsla(0, 0%, 60%);
-    --content-link: oklch(70.5% 0.22 37);
+    --content-link: var(--accent-light);
+    --selection-background: var(--accent-darker);
+    --selection-content: var(--accent-light);
+    --border-default: hsla(0, 0%, 18%);
   }
 }
 
 html {
     background-color: var(--background);
     color: var(--content);
-    font-family: var(--font-family-mono);
-    font-size: 0.8125rem;
-    line-height: 1.75;
+    font-family: var(--font-family-sans);
+    font-size: 0.9375rem;
+    line-height: 1.6em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
+    -webkit-text-size-adjust: 100%;
+}
+
+::selection {
+    background-color: var(--selection-background);
+    color: var(--selection-content);
 }
 
 h1, h2, h3, h4, h5, h6 {
-    margin: 0;
-    font-size: 0.8125rem;
-    line-height: 1.75;
+    margin: 0rem;
+    font-family: var(--font-family-sans);
+    font-size: 1rem;
     font-weight: 400;
+    line-height: 1.6em;
+    color: var(--content-strong);
 }
 
 p {
@@ -58,29 +92,66 @@ p {
 
 .prose {
     text-wrap: pretty;
+    max-width: 56ch;
 }
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+        color: var(--content-strong);
+        margin-top: 2rem;
+        margin-bottom: 0.75rem;
+}
+
+.prose h2 {
+    margin-top: 3.5rem;
+    &:first-child {
+        margin-top: 0;
+    }
+}
+
 
 .prose p {
-    margin-bottom: 1rem;
+    margin-top: 1rem;
+    &:first-of-type {
+        margin-top: 0;
+    }
 }
 
-a {
-    color: var(--content);
-    &:hover {
-        background-color: oklch(70.5% 0.22 37);
-    }
-    &.link-nostyle:hover {
-        background-color: transparent;
-    }
+.prose ul:not([class]),
+.prose ol:not([class]) {
+    margin: 1rem 0;
+    padding-left: 1.25rem;
+}
+
+.prose ul:not([class]) li + li,
+.prose ol:not([class]) li + li {
+    margin-top: 1rem;
+}
+
+.prose a {
+    text-decoration: none;
+    color: var(--content-link);
+}
+
+.prose strong {
+    font-weight: 400;
+    color: var(--content-strong);
 }
 
 
 .container {
     max-width: var(--site-width);
     margin: 0 auto;
-    padding-inline: 1rem;
 }
 
 .text-colour-secondary {
    color: var(--content-muted);
+}
+
+.span-2 {
+  grid-column: span 2;
 }

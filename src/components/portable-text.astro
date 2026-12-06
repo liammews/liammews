@@ -1,0 +1,134 @@
+---
+import type {
+    PortableTextBlock,
+    PortableTextMarkDef,
+    PortableTextSpan,
+} from "../lib/blog";
+
+interface Props {
+    blocks: PortableTextBlock[] | null | undefined;
+}
+
+const { blocks = [] } = Astro.props;
+
+function escapeHtml(value: string): string {
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function sanitizeHref(href: string | undefined): string | null {
+    if (!href) return null;
+    const trimmed = href.trim();
+    if (trimmed.startsWith("/") || trimmed.startsWith("#")) return trimmed;
+    try {
+        const parsed = new URL(trimmed);
+        if (["http:", "https:", "mailto:"].includes(parsed.protocol)) {
+            return trimmed;
+        }
+    } catch {
+        return null;
+    }
+    return null;
+}
+
+function renderSpan(
+    span: PortableTextSpan,
+    markDefs: PortableTextMarkDef[] = [],
+): string {
+    const defMap = new Map(markDefs.map((def) => [def._key, def]));
+    let html = escapeHtml(span.text ?? "").replace(/\n/g, "<br />");
+
+    for (const mark of span.marks ?? []) {
+        if (mark === "strong") {
+            html = `<strong>${html}</strong>`;
+        } else if (mark === "em") {
+            html = `<em>${html}</em>`;
+        } else if (mark === "underline") {
+            html = `<u>${html}</u>`;
+        } else if (mark === "strike-through") {
+            html = `<s>${html}</s>`;
+        } else if (mark === "code") {
+            html = `<code>${html}</code>`;
+        } else {
+            const def = defMap.get(mark);
+            if (def?._type === "link") {
+                const safeHref = sanitizeHref(def.href);
+                if (safeHref) {
+                    const isExternal = /^https?:\/\//i.test(safeHref);
+                    const attrs = isExternal
+                        ? ` target="_blank" rel="noopener noreferrer"`
+                        : "";
+                    html = `<a href="${escapeHtml(safeHref)}"${attrs}>${html}</a>`;
+                }
+            }
+        }
+    }
+
+    return html;
+}
+
+function renderBlockInner(block: PortableTextBlock): string {
+    return (block.children ?? [])
+        .map((child) => renderSpan(child, block.markDefs))
+        .join("");
+}
+
+function renderBlocks(items: PortableTextBlock[]): string {
+    const parts: string[] = [];
+    let openList: "ul" | "ol" | null = null;
+
+    const closeList = () => {
+        if (openList) {
+            parts.push(`</${openList}>`);
+            openList = null;
+        }
+    };
+
+    for (const block of items) {
+        if (block._type !== "block") continue;
+
+        const inner = renderBlockInner(block);
+
+        if (block.listItem) {
+            const listTag = block.listItem === "number" ? "ol" : "ul";
+            if (openList !== listTag) {
+                closeList();
+                parts.push(`<${listTag}>`);
+                openList = listTag;
+            }
+            parts.push(`<li>${inner}</li>`);
+            continue;
+        }
+
+        closeList();
+
+        switch (block.style) {
+            case "h1":
+            case "h2":
+            case "h3":
+            case "h4":
+            case "h5":
+            case "h6":
+                parts.push(`<${block.style}>${inner}</${block.style}>`);
+                break;
+            case "blockquote":
+                parts.push(`<blockquote>${inner}</blockquote>`);
+                break;
+            default:
+                parts.push(`<p>${inner}</p>`);
+                break;
+        }
+    }
+
+    closeList();
+    return parts.join("\n");
+}
+
+const html = renderBlocks(blocks ?? []);
+---
+
+<div class="prose" set:html={html} />

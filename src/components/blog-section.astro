@@ -1,0 +1,66 @@
+---
+import { formatBlogDate, getBlogPosts } from "../lib/blog";
+import Section from "./section.astro";
+
+const posts = (await getBlogPosts()).slice(0, 2);
+---
+
+<Section>
+    <div class="text-colour-secondary">
+        <a href="/blog" class="blog-section_label">Blog</a>
+    </div>
+    {posts.length ? (
+        posts.map((post) => {
+            const formattedDate = formatBlogDate(post.date);
+            return (
+                <article class="blog-card">
+                    <a href={`/blog/${post.slug}`} class="blog-card_link">
+                        <p class="blog-card_title">{post.name}</p>
+                        {formattedDate && (
+                            <time
+                                datetime={post.date ?? undefined}
+                                class="blog-card_date text-colour-secondary"
+                            >
+                                {formattedDate}
+                            </time>
+                        )}
+                    </a>
+                </article>
+            );
+        })
+    ) : (
+        <p class="text-colour-secondary">No posts published yet.</p>
+    )}
+</Section>
+
+<style>
+    .blog-section_label {
+        color: var(--content-muted);
+        text-decoration: none;
+    }
+
+    .blog-section_label:hover {
+        color: var(--content-strong);
+    }
+
+    .blog-card_link {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .blog-card_title {
+        color: var(--content-strong);
+        margin: 0;
+    }
+
+    .blog-card_link:hover .blog-card_title {
+        color: var(--content-link);
+    }
+
+    .blog-card_date {
+        color: var(--content-muted);
+    }
+</style>

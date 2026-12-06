@@ -7,6 +7,7 @@ import {belongingCategory} from './schemaTypes/belongingCategory';
 import {photo} from './schemaTypes/photo';
 import {record} from './schemaTypes/record';
 import {media} from './schemaTypes/media';
+import {blog} from './schemaTypes/blog';
 
 export default defineConfig({
   name: 'liammews',
@@ -20,6 +21,7 @@ export default defineConfig({
           S.document().schemaType('homePage').documentId('homePage').title('Home page'),
         ),
         S.divider(),
+        S.documentTypeListItem('blog').title('Blog'),
         S.documentTypeListItem('belonging').title('Things'),
         S.documentTypeListItem('photo').title('Photos'),
         S.documentTypeListItem('record').title('Records'),
@@ -29,7 +31,7 @@ export default defineConfig({
     }),
   ],
   schema: {
-    types: [homePage, belonging, belongingCategory, photo, record, media],
+    types: [homePage, blog, belonging, belongingCategory, photo, record, media],
     templates: (templates) => templates.filter(({schemaType}) => schemaType !== 'homePage'),
   },
   document: {

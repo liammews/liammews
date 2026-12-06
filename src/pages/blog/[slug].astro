@@ -1,0 +1,49 @@
+---
+import PortableText from "../../components/portable-text.astro";
+import Section from "../../components/section.astro";
+import Layout from "../../layouts/main.astro";
+import { formatBlogDate, getBlogPosts, type BlogPost } from "../../lib/blog";
+
+export async function getStaticPaths() {
+    const posts = await getBlogPosts();
+    return posts.map((post) => ({
+        params: { slug: post.slug },
+        props: { post },
+    }));
+}
+
+interface Props {
+    post: BlogPost;
+}
+
+const { post } = Astro.props;
+const formattedDate = formatBlogDate(post.date);
+---
+
+<Layout>
+    <Section>
+        <div>
+            <h1 class="blog-post_heading">{post.name}</h1>
+            <span class="text-colour-secondary">
+                {formattedDate && (
+                    <time datetime={post.date ?? undefined}>
+                        {formattedDate}
+                    </time>
+                )}
+            </span>
+        </div>
+        <article class="span-2 prose">
+            <PortableText blocks={post.content} />
+        </article>
+    </Section>
+</Layout>
+
+<style>
+    .blog-post_heading {
+        margin-top: 0rem !important;
+    }
+
+    .blog-post_nav {
+        margin-top: 3rem;
+    }
+</style>

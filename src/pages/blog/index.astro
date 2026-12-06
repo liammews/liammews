@@ -1,0 +1,66 @@
+---
+import Layout from "../../layouts/sub-folder.astro";
+import { formatBlogDate, getBlogPosts } from "../../lib/blog";
+
+const posts = await getBlogPosts();
+---
+
+<Layout
+    title="Blog"
+    subtitle={`${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
+>
+    {posts.length ? (
+        <ul class="blog_list">
+            {posts.map((post) => {
+                const formattedDate = formatBlogDate(post.date);
+                return (
+                    <li class="blog-item">
+                        <a href={`/blog/${post.slug}`} class="blog-item_link">
+                            <span>{post.name}</span>
+                            {formattedDate && (
+                                <time
+                                    datetime={post.date ?? undefined}
+                                    class="text-colour-secondary"
+                                >
+                                    {formattedDate}
+                                </time>
+                            )}
+                        </a>
+                    </li>
+                );
+            })}
+        </ul>
+    ) : (
+        <p>No posts published yet.</p>
+    )}
+</Layout>
+
+<style>
+    .blog_list {
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        border-top: 1px solid var(--border-default);
+    }
+
+    .blog-item {
+        border-bottom: 1px solid var(--border-default);
+    }
+
+    .blog-item_link {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1.5rem;
+        padding-block: 1rem;
+        text-decoration: none;
+    }
+
+    @media (max-width: 700px) {
+        .blog-item_link {
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+    }
+</style>

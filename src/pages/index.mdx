@@ -1,10 +1,22 @@
 
-import Layout from "../layouts/main.astro"
+import Layout from "../layouts/main.astro";
+import Section from "../components/section.astro";
+import BlogSection from "../components/blog-section.astro";
 
 <Layout>
-    I'm Liam, a designer turned developer based in East Anglia. 
+<Section>
+    <div class="text-colour-secondary">
+    About
+    </div>
+    <span>
+    I'm Liam, a designer turned developer based in Cambridgeshire.
 
-    Currently, I'm Lead Developer at [MakeBuild](https://makebuild.studio), building design systems and websites for companies such as [Sky](https://sky.com), [Typeform](https://typeform.com) and [DarkTrace](https://darktrace.com). 
+    I'm Lead Developer at [MakeBuild](https://makebuild.studio), building design systems and websites for companies such as [Sky](https://sky.com) & [Typeform](https://typeform.com).
+    </span>
 
-    I'm also working on [ormo](https://github.com/liammews/ormo), an open-source unstyled component library for Astro.
+    <span>
+    I'm also building [Parible](https://parible.co), a software research platform for website development and marketing teams.
+    </span>
+  </Section>
+  <BlogSection />
 </Layout>

@@ -1,0 +1,40 @@
+<section class="section">
+    <div class="section_container container">
+        <slot />
+    </div>
+</section>
+
+<style>
+    .section_container {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+        .section_container {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .section_container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .section_container > :global(:first-child) {
+            padding-bottom: 1rem;
+        }
+    }
+
+    .section {
+        padding-top: 2rem;
+        border-top: 1px solid var(--border-default);
+    }
+
+    .section + .section {
+        margin-top: 4rem;
+    }
+</style>
