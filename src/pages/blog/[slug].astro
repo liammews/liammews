@@ -19,6 +19,9 @@ interface Props {
 
 const { post } = Astro.props;
 const formattedDate = formatBlogDate(post.date);
+const lightboxImageUrl = post.imageUrl
+    ? `${post.imageUrl}?w=2400&auto=format&q=85`
+    : null;
 ---
 
 <Layout>
@@ -35,22 +38,75 @@ const formattedDate = formatBlogDate(post.date);
         </div>
         <article class="span-2 prose">
             {post.imageUrl && (
-                <div class="blog-post_image-wrapper">
-                    <Image
-                        src={post.imageUrl}
-                        alt={post.name}
-                        width={1600}
-                        height={900}
-                        fit="cover"
-                        loading="eager"
-                        class="blog-post_image"
-                    />
-                </div>
+                <>
+                    <button
+                        type="button"
+                        class="blog-post_image-wrapper"
+                        data-lightbox-open
+                        aria-label={`View full image for ${post.name}`}
+                    >
+                        <Image
+                            src={post.imageUrl}
+                            alt={post.name}
+                            width={1600}
+                            height={900}
+                            fit="cover"
+                            loading="eager"
+                            class="blog-post_image"
+                        />
+                    </button>
+                    <dialog
+                        class="lightbox"
+                        data-lightbox
+                        aria-label={post.name}
+                    >
+                        <button
+                            type="button"
+                            class="lightbox_close"
+                            data-lightbox-close
+                            aria-label="Close image"
+                        >
+                            ×
+                        </button>
+                        <img
+                            src={lightboxImageUrl!}
+                            alt={post.name}
+                            loading="lazy"
+                            class="lightbox_image"
+                        />
+                    </dialog>
+                </>
             )}
             <PortableText blocks={post.content} />
         </article>
     </Section>
 </Layout>
+
+<script>
+    const trigger = document.querySelector<HTMLButtonElement>(
+        "[data-lightbox-open]",
+    );
+    const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+    const closeBtn = document.querySelector<HTMLButtonElement>(
+        "[data-lightbox-close]",
+    );
+
+    if (trigger && dialog) {
+        trigger.addEventListener("click", () => {
+            dialog.showModal();
+        });
+
+        closeBtn?.addEventListener("click", () => {
+            dialog.close();
+        });
+
+        dialog.addEventListener("click", (event) => {
+            if (event.target === dialog || event.target instanceof HTMLImageElement) {
+                dialog.close();
+            }
+        });
+    }
+</script>
 
 <style>
     .blog-post_heading {
@@ -58,11 +114,20 @@ const formattedDate = formatBlogDate(post.date);
     }
 
     .blog-post_image-wrapper {
+        display: block;
         width: 100%;
+        padding: 0;
+        border: 0;
         aspect-ratio: 16 / 9;
         background-color: var(--foreground);
         overflow: hidden;
         margin-bottom: 2rem;
+        cursor: zoom-in;
+    }
+
+    .blog-post_image-wrapper:focus-visible {
+        outline: 2px solid var(--content-link);
+        outline-offset: 2px;
     }
 
     .blog-post_image {
@@ -70,6 +135,101 @@ const formattedDate = formatBlogDate(post.date);
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transition: opacity 150ms ease;
+    }
+
+    .blog-post_image-wrapper:hover .blog-post_image {
+        opacity: 0.92;
+    }
+
+    .lightbox {
+        width: 100vw;
+        height: 100dvh;
+        max-width: 100vw;
+        max-height: 100dvh;
+        margin: 0;
+        padding: 2rem;
+        border: 0;
+        background: transparent;
+        box-sizing: border-box;
+        cursor: zoom-out;
+        opacity: 0;
+        transition: opacity 160ms ease;
+    }
+
+    .lightbox[open] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 1;
+    }
+
+    .lightbox::backdrop {
+        background: rgb(0 0 0 / 0.85);
+        backdrop-filter: blur(6px);
+    }
+
+    .lightbox_image {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        cursor: zoom-out;
+    }
+
+    .lightbox_close {
+        position: fixed;
+        top: 1.25rem;
+        right: 1.25rem;
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: hsla(0, 0%, 100%, 0.75);
+        font-family: inherit;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 150ms ease;
+    }
+
+    .lightbox_close:hover,
+    .lightbox_close:focus-visible {
+        color: hsla(0, 0%, 100%, 1);
+    }
+
+    .lightbox_close:focus-visible {
+        outline: 2px solid var(--accent-light);
+        outline-offset: 2px;
+    }
+
+    :global(body:has(.lightbox[open])) {
+        overflow: hidden;
+    }
+
+    @starting-style {
+        .lightbox[open] {
+            opacity: 0;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .lightbox {
+            padding: 1rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lightbox,
+        .blog-post_image {
+            transition: none;
+        }
     }
 
     .blog-post_nav {
