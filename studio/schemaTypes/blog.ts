@@ -13,12 +13,18 @@ export const blog = defineType({
     }),
     defineField({name: 'date', title: 'Date', type: 'date'}),
     defineField({
+      name: 'image',
+      title: 'Image',
+      type: 'image',
+      options: {hotspot: true},
+    }),
+    defineField({
       name: 'content',
       title: 'Content',
       type: 'array',
       of: [defineArrayMember({type: 'block'})],
     }),
   ],
-  preview: {select: {title: 'name', subtitle: 'date'}},
+  preview: {select: {title: 'name', subtitle: 'date', media: 'image'}},
   orderings: [{title: 'Date, newest first', name: 'dateDesc', by: [{field: 'date', direction: 'desc'}]}],
 });

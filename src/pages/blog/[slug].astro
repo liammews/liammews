@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import PortableText from "../../components/portable-text.astro";
 import Section from "../../components/section.astro";
 import Layout from "../../layouts/main.astro";
@@ -33,6 +34,19 @@ const formattedDate = formatBlogDate(post.date);
             </span>
         </div>
         <article class="span-2 prose">
+            {post.imageUrl && (
+                <div class="blog-post_image-wrapper">
+                    <Image
+                        src={post.imageUrl}
+                        alt={post.name}
+                        width={1600}
+                        height={900}
+                        fit="cover"
+                        loading="eager"
+                        class="blog-post_image"
+                    />
+                </div>
+            )}
             <PortableText blocks={post.content} />
         </article>
     </Section>
@@ -41,6 +55,21 @@ const formattedDate = formatBlogDate(post.date);
 <style>
     .blog-post_heading {
         margin-top: 0rem !important;
+    }
+
+    .blog-post_image-wrapper {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background-color: var(--foreground);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .blog-post_image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .blog-post_nav {

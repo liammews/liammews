@@ -25,6 +25,7 @@ interface RawBlogPost {
     _id: string;
     name: string;
     date: string | null;
+    imageUrl: string | null;
     content: PortableTextBlock[] | null;
 }
 
@@ -66,6 +67,7 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
   _id,
   name,
   date,
+  "imageUrl": image.asset->url,
   content
 }`,
     );
